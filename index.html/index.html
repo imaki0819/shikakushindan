@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>50代からの最適資格・勉強法診断ツール</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+        .quiz-option {
+            transition: all 0.2s ease-in-out;
+        }
+        .quiz-option:hover {
+            transform: scale(1.02);
+            background-color: #eef2ff; /* indigo-100 */
+        }
+        .quiz-option input:checked + label {
+            background-color: #4f46e5; /* indigo-600 */
+            color: white;
+            border-color: #4f46e5; /* indigo-600 */
+        }
+        .result-card {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.5s forwards;
+        }
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-12">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900">50代からの最適資格・勉強法診断ツール</h1>
+            <p class="mt-2 text-gray-600">3つの質問に答えるだけで、あなたに合ったセカンドキャリアのヒントが見つかります。</p>
+        </header>
+
+        <div id="quiz-section" class="max-w-2xl mx-auto bg-white p-8 rounded-xl shadow-lg">
+            <!-- Question 1 -->
+            <div class="mb-8">
+                <h2 class="text-xl font-bold mb-4"><span class="text-indigo-600">Q1.</span> どんな分野に興味がありますか？</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="quiz-option">
+                        <input type="radio" name="interest" id="interest_money" value="money" class="hidden">
+                        <label for="interest_money" class="block cursor-pointer p-4 border rounded-lg text-center">お金や経営の知識</label>
+                    </div>
+                    <div class="quiz-option">
+                        <input type="radio" name="interest" id="interest_people" value="people" class="hidden">
+                        <label for="interest_people" class="block cursor-pointer p-4 border rounded-lg text-center">人のサポート・相談</label>
+                    </div>
+                    <div class="quiz-option">
+                        <input type="radio" name="interest" id="interest_tech" value="tech" class="hidden">
+                        <label for="interest_tech" class="block cursor-pointer p-4 border rounded-lg text-center">専門技術・IT</label>
+                    </div>
+                    <div class="quiz-option">
+                        <input type="radio" name="interest" id="interest_legal" value="legal" class="hidden">
+                        <label for="interest_legal" class="block cursor-pointer p-4 border rounded-lg text-center">法律・事務手続き</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 2 -->
+            <div class="mb-8">
+                <h2 class="text-xl font-bold mb-4"><span class="text-indigo-600">Q2.</span> どのような働き方を希望しますか？</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="quiz-option">
+                        <input type="radio" name="style" id="style_independent" value="independent" class="hidden">
+                        <label for="style_independent" class="block cursor-pointer p-4 border rounded-lg text-center">独立開業を目指したい</label>
+                    </div>
+                    <div class="quiz-option">
+                        <input type="radio" name="style" id="style_corporate" value="corporate" class="hidden">
+                        <label for="style_corporate" class="block cursor-pointer p-4 border rounded-lg text-center">企業で安定して働きたい</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 3 -->
+            <div class="mb-8">
+                <h2 class="text-xl font-bold mb-4"><span class="text-indigo-600">Q3.</span> 好みの勉強スタイルは？</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="quiz-option">
+                        <input type="radio" name="study" id="study_alone" value="alone" class="hidden">
+                        <label for="study_alone" class="block cursor-pointer p-4 border rounded-lg text-center">自分のペースでコツコツ</label>
+                    </div>
+                    <div class="quiz-option">
+                        <input type="radio" name="study" id="study_social" value="social" class="hidden">
+                        <label for="study_social" class="block cursor-pointer p-4 border rounded-lg text-center">仲間と励まし合いたい</label>
+                    </div>
+                </div>
+            </div>
+            
+            <button id="submitBtn" class="w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-700 transition-colors">診断する</button>
+            <p id="error-msg" class="text-red-500 text-center mt-4 hidden">すべての質問に回答してください。</p>
+        </div>
+
+        <div id="result-section" class="hidden mt-12 max-w-4xl mx-auto">
+            <h2 class="text-center text-3xl font-bold mb-8">診断結果</h2>
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <h3 class="text-2xl font-bold text-indigo-600 mb-6">あなたにおすすめの資格</h3>
+                <div id="qualification-results" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+                
+                <h3 class="text-2xl font-bold text-indigo-600 mt-10 mb-6">おすすめの勉強法</h3>
+                <div id="study-results" class="space-y-4"></div>
+            </div>
+             <button id="resetBtn" class="block mx-auto mt-8 bg-gray-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-gray-600 transition-colors">もう一度診断する</button>
+        </div>
+    </div>
+
+<script>
+const qualifications = [
+    { name: 'ファイナンシャルプランナー（FP）', tags: ['money', 'corporate', 'independent'], desc: '金融、保険、年金など、人生に不可欠なお金の知識を証明。自身の資産管理はもちろん、豊富な人生経験を活かして顧客に寄り添ったアドバイスが可能です。' },
+    { name: '産業カウンセラー', tags: ['people', 'corporate'], desc: 'メンタルヘルス対策の専門家として、働く人の悩みに寄り添います。多様な価値観が求められる現代において、心強い存在となるでしょう。' },
+    { name: '社会保険労務士（社労士）', tags: ['legal', 'people', 'independent'], desc: '労働・社会保険に関する専門家であり、企業の「人」に関するエキスパート。独立開業も視野に入れられ、やりがいの大きい仕事です。' },
+    { name: '知的財産管理技能士', tags: ['legal', 'tech', 'corporate'], desc: '特許や著作権などの知的財産を守り、活用するための専門知識を証明します。ITや製造業など、多くの業界でニーズがあります。' },
+    { name: '健康経営アドバイザー', tags: ['people', 'money', 'corporate'], desc: '従業員の健康管理を経営的な視点から支援する専門家。社会的なニーズが非常に高く、今後ますます注目される分野です。' },
+    { name: '宅地建物取引士', tags: ['legal', 'corporate', 'independent'], desc: '不動産取引のプロフェッショナル。資格手当がつく企業も多く、安定したキャリアを築きやすいのが魅力です。' },
+    { name: '簿記（主に日商簿記）', tags: ['money', 'corporate'], desc: 'すべてのビジネスの基本である、企業の経理・財務の基礎知識を証明します。業界を問わず通用する普遍的なスキルです。' },
+    { name: '行政書士', tags: ['legal', 'independent'], desc: '官公署への書類作成や手続きを代行する法律系資格です。独立開業がしやすく、これまでの人脈や経験を活かせます。' },
+    { name: '電気工事士', tags: ['tech', 'corporate', 'independent'], desc: '電気設備の工事や保守を行う国家資格。需要が常にあり、景気に左右されにくい安定した仕事です。手に職をつけられます。' },
+    { name: '登録販売者', tags: ['people', 'corporate'], desc: '一般用医薬品の販売ができる専門資格。ドラッグストアや薬局で働け、医療・健康分野の知識が身につきます。' },
+    { name: '中小企業診断士', tags: ['money', 'independent', 'corporate'], desc: '企業の経営課題を診断し、助言を行うアドバイザー資格。コンサルタントとして独立できるほか、企業の企画部門でも活躍可能です。' },
+    { name: 'ITパスポート', tags: ['tech', 'corporate'], desc: 'ITの基礎知識を証明する国家資格。あらゆる仕事でIT活用が必須の現代において、ITリテラシーを証明できることは大きな強みになります。' }
+];
+
+const studyMethods = [
+    { name: '「短時間×高集中」の学習法', tags: ['alone'], desc: '1回30～60分の短時間で集中。ポモドーロ・テクニック（25分集中＋5分休憩）などを活用し、質の高い学習を繰り返しましょう。' },
+    { name: '「スキマ時間」を活用', tags: ['alone', 'social'], desc: '通勤中や休憩時間など、日常のちょっとした空き時間を有効活用します。スマホの学習アプリや音声講義がおすすめです。' },
+    { name: '「アウトプット学習」を優先', tags: ['alone', 'social'], desc: '「読むだけ」で満足せず、声に出したり、ノートにまとめたり、問題を解いたりして知識の定着を図りましょう。' },
+    { name: '「朝学習」を習慣化する', tags: ['alone'], desc: '朝は記憶の定着率が高い「ゴールデンタイム」。仕事や家事の前に30分～1時間の勉強時間を確保し、継続することが理想的です。' },
+    { name: '「1回の学習で完璧を目指さない」', tags: ['alone', 'social'], desc: '何度も繰り返し学習する方が効率的です。1回目は全体像をざっくり把握し、2回目以降で徐々に細かい部分を理解しましょう。' },
+    { name: '「過去問を先に解く」', tags: ['alone'], desc: 'まず過去問を解くことで、どこが重要か、学習の優先順位とゴールが明確になります。' },
+    { name: '「勉強仲間を作る」', tags: ['social'], desc: 'SNSやオンライン学習コミュニティを活用し、同じ目標を持つ仲間と繋がりましょう。励まし合うことで、学習の継続が容易になります。' },
+    { name: '「簡単な資格からスタートする」', tags: ['alone', 'social'], desc: 'いきなり難関資格を目指すのではなく、取り組みやすい資格から始めるのも一つの手です。成功体験を積み重ね、学習習慣を身につけましょう。' },
+    { name: '「自分に合った教材を選ぶ」', tags: ['alone'], desc: '図解が多いもの、動画講義が充実しているものなど、自分が最もストレスなく学べる教材を見つけましょう。' },
+    { name: '「オンライン講座を活用する」', tags: ['alone'], desc: 'テキストを読むのが苦手な人でも、動画ならスムーズに学習できます。スマホやタブレットで視聴できるため、場所を選ばず効率的に学べます。' },
+    { name: '「試験の申し込みを先にする」', tags: ['alone', 'social'], desc: '期限を決めると、勉強へのモチベーションが格段にアップします。試験日から逆算して学習計画を立てましょう。' },
+    { name: '「ご褒美制度を作る」', tags: ['alone', 'social'], desc: '「〇〇が終わったらスイーツを食べる」など、自分へのご褒美を設定しましょう。小さな目標をクリアするたびに達成感が得られます。' }
+];
+
+const submitBtn = document.getElementById('submitBtn');
+const resetBtn = document.getElementById('resetBtn');
+const errorMsg = document.getElementById('error-msg');
+const quizSection = document.getElementById('quiz-section');
+const resultSection = document.getElementById('result-section');
+const qualificationResults = document.getElementById('qualification-results');
+const studyResults = document.getElementById('study-results');
+
+submitBtn.addEventListener('click', () => {
+    const interest = document.querySelector('input[name="interest"]:checked');
+    const style = document.querySelector('input[name="style"]:checked');
+    const study = document.querySelector('input[name="study"]:checked');
+
+    if (!interest || !style || !study) {
+        errorMsg.classList.remove('hidden');
+        return;
+    }
+    errorMsg.classList.add('hidden');
+
+    const interestValue = interest.value;
+    const styleValue = style.value;
+    const studyValue = study.value;
+
+    // Recommend qualifications
+    const recommendedQuals = qualifications.filter(q => 
+        q.tags.includes(interestValue) && q.tags.includes(styleValue)
+    ).slice(0, 4); // 最大4つまで表示
+
+    qualificationResults.innerHTML = '';
+    if(recommendedQuals.length > 0) {
+        recommendedQuals.forEach((q, index) => {
+            const card = document.createElement('div');
+            card.className = 'result-card border-l-4 border-indigo-500 bg-indigo-50 p-4 rounded';
+            card.style.animationDelay = `${index * 0.1}s`;
+            card.innerHTML = `
+                <h4 class="font-bold text-lg">${q.name}</h4>
+                <p class="text-sm mt-2 text-gray-600">${q.desc}</p>
+            `;
+            qualificationResults.appendChild(card);
+        });
+    } else {
+         qualificationResults.innerHTML = `<p class="text-gray-600 md:col-span-2">この条件に完全に一致する資格は見つかりませんでした。興味のある分野から、働き方の希望に近い資格を選んでみることをお勧めします。</p>`;
+    }
+
+    // Recommend study methods
+    const recommendedStudies = studyMethods.filter(s => s.tags.includes(studyValue)).slice(0, 3);
+    const commonStudies = studyMethods.filter(s => s.name === '「スキマ時間」を活用' || s.name === '「アウトプット学習」を優先');
+    const finalStudies = [...new Set([...recommendedStudies, ...commonStudies])].slice(0, 4); // 重複を削除し最大4つ
+
+    studyResults.innerHTML = '';
+    finalStudies.forEach((s, index) => {
+        const item = document.createElement('div');
+        item.className = 'result-card border-t pt-4';
+        item.style.animationDelay = `${(recommendedQuals.length + index) * 0.1}s`;
+        item.innerHTML = `
+            <h4 class="font-bold text-lg">${s.name}</h4>
+            <p class="text-sm mt-1 text-gray-600">${s.desc}</p>
+        `;
+        studyResults.appendChild(item);
+    });
+
+    quizSection.classList.add('hidden');
+    resultSection.classList.remove('hidden');
+});
+
+resetBtn.addEventListener('click', () => {
+    quizSection.classList.remove('hidden');
+    resultSection.classList.add('hidden');
+    document.querySelector('form').reset();
+    
+    // Uncheck radio buttons visually
+    const checkedRadios = document.querySelectorAll('input[type="radio"]:checked');
+    checkedRadios.forEach(radio => radio.checked = false);
+});
+</script>
+</body>
+</html>
